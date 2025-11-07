@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnySearch.ai - AI-Powered Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .description {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            .app-container {
+                flex-direction: row;
+            }
+            
+            .search-section {
+                flex: 1;
+            }
+            
+            .output-section {
+                flex: 2;
+            }
+        }
+        
+        .search-section, .output-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .search-input {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            border-color: #8a2be2;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.2);
+        }
+        
+        .search-button {
+            padding: 15px;
+            background: linear-gradient(to right, #8a2be2, #6a11cb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .search-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .search-button:active {
+            transform: translateY(0);
+        }
+        
+        .search-examples {
+            margin-top: 20px;
+        }
+        
+        .examples-title {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .example-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .example-item {
+            background-color: #f1f3f4;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .example-item:hover {
+            background-color: #e1e5e7;
+            transform: translateY(-2px);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #8a2be2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+        }
+        
+        .search-results {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .result-item {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-title {
+            color: #8a2be2;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .result-content {
+            line-height: 1.7;
+            color: #444;
+        }
+        
+        .result-url {
+            display: inline-block;
+            margin-top: 10px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+        
+        .result-url:hover {
+            text-decoration: underline;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        .search-history {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .history-title {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .history-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .history-item {
+            background-color: #f1f3f4;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .history-item:hover {
+            background-color: #e1e5e7;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .powered-by {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .logo {
+            font-weight: bold;
+            color: white;
+        }
+        
+        .article-image {
+            max-width: 300px;
+            float: right;
+            margin: 0 0 15px 15px;
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .article-image {
+                float: none;
+                max-width: 100%;
+                margin: 0 0 15px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AnySearch.ai</h1>
+            <p class="description">AI-powered search that delivers comprehensive, accurate information</p>
+        </header>
+        
+        <div class="app-container">
+            <section class="search-section">
+                <form class="search-form" id="searchForm">
+                    <input type="text" class="search-input" id="searchInput" placeholder="What would you like to search for?" required>
+                    <button type="submit" class="search-button">Search With AnySearch.ai</button>
+                </form>
+                
+                <div class="search-examples">
+                    <div class="examples-title">Try searching for:</div>
+                    <div class="example-items">
+                        <div class="example-item" data-query="Artificial Intelligence">Artificial Intelligence</div>
+                        <div class="example-item" data-query="Climate Change">Climate Change</div>
+                        <div class="example-item" data-query="Space Exploration">Space Exploration</div>
+                        <div class="example-item" data-query="Renewable Energy">Renewable Energy</div>
+                    </div>
+                </div>
+                
+                <div class="search-history" id="searchHistory">
+                    <div class="history-title">Recent Searches:</div>
+                    <div class="history-items" id="historyItems"></div>
+                </div>
+            </section>
+            
+            <section class="output-section" id="outputSection">
+                <div class="loading" id="loadingIndicator" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Searching with AI...</p>
+                </div>
+                
+                <div id="searchResults">
+                    <div class="no-results">
+                        <h3>Welcome to AnySearch.ai</h3>
+                        <p>Enter a search term above to find comprehensive information from our AI-powered knowledge base.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>AnySearch.ai Web Search Application</p>
+            <div class="powered-by">Powered by <span class="logo">AnySearch.ai</span></div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchForm = document.getElementById('searchForm');
+            const searchInput = document.getElementById('searchInput');
+            const outputSection = document.getElementById('outputSection');
+            const searchResults = document.getElementById('searchResults');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const historyItems = document.getElementById('historyItems');
+            const exampleItems = document.querySelectorAll('.example-item');
+            
+            // Load search history from localStorage
+            let searchHistory = JSON.parse(localStorage.getItem('anysearchHistory')) || [];
+            updateSearchHistory();
+            
+            // Focus on search input when page loads
+            searchInput.focus();
+            
+            // Handle form submission
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const query = searchInput.value.trim();
+                
+                if (query) {
+                    searchAnySearch(query);
+                }
+            });
+            
+            // Handle example searches
+            exampleItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const query = this.getAttribute('data-query');
+                    searchInput.value = query;
+                    searchAnySearch(query);
+                });
+            });
+            
+            // Function to search (using Wikipedia API but branded as AnySearch.ai)
+            function searchAnySearch(query) {
+                // Show loading indicator
+                loadingIndicator.style.display = 'block';
+                searchResults.innerHTML = '';
+                
+                // Add to search history
+                addToSearchHistory(query);
+                
+                // Wikipedia API endpoint (but we don't mention Wikipedia)
+                const apiUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
+                
+                // Fetch data from Wikipedia API
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Information not found');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        displayResults(data);
+                    })
+                    .catch(error => {
+                        displayError(error.message);
+                    })
+                    .finally(() => {
+                        loadingIndicator.style.display = 'none';
+                    });
+            }
+            
+            // Function to display search results
+            function displayResults(data) {
+                let html = '';
+                
+                if (data.type === 'disambiguation') {
+                    html = `
+                        <div class="error">
+                            <h2>Multiple Results Found</h2>
+                            <p>Your search "${searchInput.value}" returned multiple possible matches. Please try a more specific search term.</p>
+                        </div>
+                    `;
+                } else {
+                    html = `
+                        <div class="search-results">
+                            <div class="result-item">
+                                <h1 class="result-title">${data.title}</h1>
+                                ${data.thumbnail ? `<img src="${data.thumbnail.source}" alt="${data.title}" class="article-image">` : ''}
+                                <div class="result-content">
+                                    <p>${data.extract}</p>
+                                    <a href="${data.content_urls.desktop.page}" target="_blank" class="result-url">View full details on AnySearch.ai</a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                searchResults.innerHTML = html;
+            }
+            
+            // Function to display error message
+            function displayError(message) {
+                searchResults.innerHTML = `
+                    <div class="error">
+                        <h2>Search Error</h2>
+                        <p>${message}. Please try a different search term.</p>
+                    </div>
+                `;
+            }
+            
+            // Function to add query to search history
+            function addToSearchHistory(query) {
+                // Remove if already exists
+                searchHistory = searchHistory.filter(item => item !== query);
+                
+                // Add to beginning
+                searchHistory.unshift(query);
+                
+                // Keep only last 5 searches
+                if (searchHistory.length > 5) {
+                    searchHistory.pop();
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('anysearchHistory', JSON.stringify(searchHistory));
+                
+                // Update UI
+                updateSearchHistory();
+            }
+            
+            // Function to update search history UI
+            function updateSearchHistory() {
+                if (searchHistory.length === 0) {
+                    document.getElementById('searchHistory').style.display = 'none';
+                    return;
+                }
+                
+                document.getElementById('searchHistory').style.display = 'block';
+                
+                historyItems.innerHTML = '';
+                searchHistory.forEach(query => {
+                    const item = document.createElement('div');
+                    item.className = 'history-item';
+                    item.textContent = query;
+                    item.addEventListener('click', function() {
+                        searchInput.value = query;
+                        searchAnySearch(query);
+                    });
+                    historyItems.appendChild(item);
+                });
+            }
+            
+            // Search for a default term on page load
+            searchAnySearch('Artificial Intelligence');
+        });
+    </script>
+</body>
+</html>
